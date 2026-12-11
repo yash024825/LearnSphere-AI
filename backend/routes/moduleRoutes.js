@@ -1,8 +1,10 @@
 const express = require("express");
 const Module = require("../models/Module");
 const Enrollment = require("../models/Enrollment");
-const ModuleExam = require("../models/Exam");
-const ModuleExamAttempt = require("../models/ExamAttempt");
+// FIX: these previously pointed at ../models/Exam and ../models/ExamAttempt (the
+// final-exam models), so the mini-exam passing check below never found anything.
+const ModuleExam = require("../models/ModuleExam");
+const ModuleExamAttempt = require("../models/ModuleExamAttempt");
 const { protect, adminOnly } = require("../middleware/auth");
 const { uploadVideo } = require("../middleware/upload");
 
@@ -119,7 +121,7 @@ router.patch("/:id/complete", protect, async (req, res) => {
       });
     }
 
-    // New: require a passing mini-exam attempt, if this module has one
+    // Require a passing mini-exam attempt, if this module has one
     const moduleExam = await ModuleExam.findOne({ moduleId: module._id });
     if (moduleExam) {
       const passedAttempt = await ModuleExamAttempt.findOne({

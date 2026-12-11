@@ -97,6 +97,17 @@ router.post("/:id/submit", protect, async (req, res) => {
       return res.status(403).json({ message: "You must be enrolled in this course." });
     }
 
+    // FIX: enforce the same "all modules complete" gate as the GET route, so the
+    // final exam can't be submitted (and answers revealed) by skipping the fetch step.
+    const totalModules = await Module.countDocuments({ courseId: exam.courseId });
+    const completedCount = enrollment.completedModuleIds?.length ?? 0;
+    if (completedCount < totalModules) {
+      return res.status(403).json({
+        message: `Complete all modules before submitting the final exam. You have finished ${completedCount} of ${totalModules}.`,
+        progress: { completed: completedCount, total: totalModules },
+      });
+    }
+
     // Score
     let correctCount = 0;
     for (const q of exam.questions) {
